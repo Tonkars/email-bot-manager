@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Manager - Kanban Board</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #13aa52;
+            --primary-light: #43b581;
+            --primary-dark: #0a6e38;
+            --bg: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text-dark: #f5f5f5;
+            --text-light: #b3b3b3;
+            --border: #404040;
+            --unseen: #f5a623;
+            --seen: #4ab8ff;
+            --answered: #50e3c2;
+            --completed: #13aa52;
+            --hover-bg: #3a3a3a;
+        }
+
+        :root.light-mode {
+            --bg: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-dark: #1a2332;
+            --text-light: #6b7280;
+            --border: #d1d5db;
+            --hover-bg: #f0f4f8;
+        }
+
+        html, body {
+            height: 100%;
+            background: var(--bg);
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: linear-gradient(180deg, rgba(13, 13, 13, 0.8), rgba(26, 26, 26, 0.9));
+            border-bottom: 2px solid var(--primary);
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        :root.light-mode .header {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border-bottom-color: #e5e7eb;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+            text-shadow: 0 0 10px rgba(19, 170, 82, 0.5);
+        }
+
+        .header-title {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-center {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+            margin-left: 40px;
+        }
+
+        .header-links {
+            display: none;
+            gap: 12px;
+        }
+
+        .header-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: 6px;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+            background: rgba(255,255,255,0.05);
+        }
+
+        :root.light-mode .header-links a {
+            background: #f3f4f6;
+            color: var(--text-dark);
+        }
+
+        :root.light-mode .header-links a:hover {
+            background: #e5e7eb;
+        }
+
+        .header-links a:hover {
+            background: rgba(19, 170, 82, 0.15);
+            color: var(--primary-light);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .graph-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-light);
+            background: rgba(255,255,255,0.05);
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        :root.light-mode .graph-status {
+            background: #f3f4f6;
+            border-color: #e5e7eb;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ef4444;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.connected {
+            background: var(--primary);
+            animation: none;
+            box-shadow: 0 0 8px rgba(19, 170, 82, 0.8);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .connect-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            color: white;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(19, 170, 82, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .connect-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(19, 170, 82, 0.5);
+        }
+
+        .connect-btn.connected {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 12px rgba(19, 170, 82, 0.4);
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 12px;
+            border-left: 1px solid var(--border);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            border: 2px solid var(--primary-light);
+            box-shadow: 0 0 12px rgba(19, 170, 82, 0.3);
+        }
+
+        .user-info {
+            font-size: 13px;
+        }
+
+        .user-name {
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .user-role {
+            color: var(--text-light);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-light);
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .theme-toggle-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-light);
+            transition: all 0.3s;
+        }
+
+        .theme-toggle-btn:hover {
+            background: rgba(19, 170, 82, 0.1);
+            border-color: var(--primary);
+            color: var(--primary-light);
+        }
+
+        /* ===== MAIN CONTAINER ===== */
+        .container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px 24px;
+            background: linear-gradient(180deg, rgba(26, 26, 26, 0.95), rgba(15, 15, 15, 0.95));
+        }
+
+        :root.light-mode .container {
+            background: linear-gradient(180deg, #f5f7fa 0%, #eef2f7 100%);
+        }
+
+        .board-header {
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .board-title-section h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .board-title-section p {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .board-stats {
+            display: flex;
+            gap: 16px;
+        }
+
+        .stat {
+            background: rgba(255,255,255,0.05);
+            padding: 12px 20px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        :root.light-mode .stat {
+            background: #f3f4f6;
+            border-color: #e5e7eb;
+        }
+
+        :root.light-mode .column-header {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.04));
+            border-bottom-color: #ccc;
+        }
+
+        :root.light-mode .column:nth-child(1) .column-header {
+            background: linear-gradient(135deg, rgba(201, 125, 31, 0.35), rgba(201, 125, 31, 0.2));
+            border-bottom-color: #c97d1f;
+        }
+
+        :root.light-mode .column:nth-child(1) .column-title {
+            color: #8b5a0b;
+        }
+
+        :root.light-mode .column:nth-child(2) .column-header {
+            background: linear-gradient(135deg, rgba(30, 111, 165, 0.2), rgba(74, 184, 255, 0.1));
+            border-bottom-color: #a8d4f7;
+        }
+
+        :root.light-mode .column:nth-child(3) .column-header {
+            background: linear-gradient(135deg, rgba(42, 157, 127, 0.2), rgba(80, 227, 194, 0.1));
+            border-bottom-color: #b8e6db;
+        }
+
+        :root.light-mode .column:nth-child(4) .column-header {
+            background: linear-gradient(135deg, rgba(10, 110, 56, 0.15), rgba(19, 170, 82, 0.08));
+            border-bottom-color: #a3d4b7;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        /* ===== KANBAN BOARD ===== */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            height: fit-content;
+        }
+
+        .column {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.3s;
+            border-top: 4px solid transparent;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+        }
+
+        :root.light-mode .column {
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            border-color: #e5e7eb;
+        }
+
+        :root.light-mode .column:hover {
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        }
+
+        .column:hover {
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+            border-color: rgba(255,255,255,0.15);
+        }
+
+        .column:nth-child(1) {
+            border-top-color: var(--unseen);
+            box-shadow: inset 0 0 20px rgba(245, 166, 35, 0.08);
+        }
+
+        .column:nth-child(1):hover {
+            box-shadow: 0 8px 30px rgba(245, 166, 35, 0.15), inset 0 0 20px rgba(245, 166, 35, 0.08);
+        }
+
+        .column:nth-child(2) {
+            border-top-color: var(--seen);
+            box-shadow: inset 0 0 20px rgba(74, 184, 255, 0.08);
+        }
+
+        .column:nth-child(2):hover {
+            box-shadow: 0 8px 30px rgba(74, 184, 255, 0.15), inset 0 0 20px rgba(74, 184, 255, 0.08);
+        }
+
+        .column:nth-child(3) {
+            border-top-color: var(--answered);
+            box-shadow: inset 0 0 20px rgba(80, 227, 194, 0.08);
+        }
+
+        .column:nth-child(3):hover {
+            box-shadow: 0 8px 30px rgba(80, 227, 194, 0.15), inset 0 0 20px rgba(80, 227, 194, 0.08);
+        }
+
+        .column:nth-child(4) {
+            border-top-color: var(--completed);
+            box-shadow: inset 0 0 20px rgba(19, 170, 82, 0.08);
+        }
+
+        .column:nth-child(4):hover {
+            box-shadow: 0 8px 30px rgba(19, 170, 82, 0.15), inset 0 0 20px rgba(19, 170, 82, 0.08);
+        }
+
+        .column-header {
+            padding: 16px;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .column:nth-child(1) .column-header {
+            background: linear-gradient(135deg, rgba(201, 125, 31, 0.25), rgba(245, 166, 35, 0.12));
+            border-bottom-color: #c97d1f;
+        }
+
+        .column:nth-child(2) .column-header {
+            background: linear-gradient(135deg, rgba(30, 111, 165, 0.25), rgba(74, 184, 255, 0.12));
+            border-bottom-color: #1e6fa5;
+        }
+
+        .column:nth-child(3) .column-header {
+            background: linear-gradient(135deg, rgba(42, 157, 127, 0.25), rgba(80, 227, 194, 0.12));
+            border-bottom-color: #2a9d7f;
+        }
+
+        .column:nth-child(4) .column-header {
+            background: linear-gradient(135deg, rgba(10, 110, 56, 0.2), rgba(19, 170, 82, 0.1));
+            border-bottom-color: #0a6e38;
+        }
+
+        .column-title {
+            font-weight: 800;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .column:nth-child(1) .column-title {
+            color: #c97d1f;
+        }
+
+        .column:nth-child(2) .column-title {
+            color: #1e6fa5;
+        }
+
+        .column:nth-child(3) .column-title {
+            color: #2a9d7f;
+        }
+
+        .column:nth-child(4) .column-title {
+            color: #0a6e38;
+        }
+
+        .column-count {
+            background: rgba(255,255,255,0.1);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 13px;
+            color: var(--text-light);
+            font-weight: 700;
+            min-width: 32px;
+            text-align: center;
+        }
+
+        .archive-btn {
+            background: rgba(19, 170, 82, 0.2);
+            border: 1px solid var(--primary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            color: var(--primary-light);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .archive-btn:hover {
+            background: rgba(19, 170, 82, 0.35);
+            box-shadow: 0 0 8px rgba(19, 170, 82, 0.3);
+        }
+
+        .column:nth-child(1) .column-count {
+            background: rgba(245, 166, 35, 0.25);
+            color: var(--unseen);
+            box-shadow: 0 0 8px rgba(245, 166, 35, 0.2);
+        }
+
+        .column:nth-child(2) .column-count {
+            background: rgba(74, 184, 255, 0.25);
+            color: var(--seen);
+            box-shadow: 0 0 8px rgba(74, 184, 255, 0.2);
+        }
+
+        .column:nth-child(3) .column-count {
+            background: rgba(80, 227, 194, 0.25);
+            color: var(--answered);
+            box-shadow: 0 0 8px rgba(80, 227, 194, 0.2);
+        }
+
+        .column:nth-child(4) .column-count {
+            background: rgba(19, 170, 82, 0.25);
+            color: var(--completed);
+            box-shadow: 0 0 8px rgba(19, 170, 82, 0.2);
+        }
+
+        .column-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 70vh;
+            transition: box-shadow 0.2s;
+        }
+
+        .column-body.drag-over {
+            box-shadow: inset 0 0 20px rgba(19, 170, 82, 0.3);
+        }
+
+        /* ===== EMAIL CARDS ===== */
+        .email-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--text-light);
+            border-radius: 8px;
+            padding: 14px;
+            cursor: grab;
+            transition: all 0.3s;
+            user-select: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        :root.light-mode .email-card {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.01));
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-color: #e5e7eb;
+            border-left-color: #9ca3af;
+        }
+
+        :root.light-mode .email-card:hover {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.03), rgba(0, 0, 0, 0.01));
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .email-card:hover {
+            background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.05));
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            border-color: var(--primary);
+        }
+
+        .email-card:active {
+            cursor: grabbing;
+        }
+
+        .email-card.dragging {
+            opacity: 0.7;
+            box-shadow: 0 12px 30px rgba(19, 170, 82, 0.4);
+        }
+
+        .email-subject {
+            font-weight: 700;
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .email-body {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 10px;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .email-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: var(--text-light);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 8px;
+        }
+
+        .email-bu {
+            background: rgba(19, 170, 82, 0.25);
+            padding: 3px 8px;
+            border-radius: 4px;
+            color: var(--primary-light);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 10px;
+            box-shadow: 0 0 6px rgba(19, 170, 82, 0.2);
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 16px;
+            color: var(--text-light);
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.4;
+        }
+
+        /* ===== ALERTS ===== */
+        #alertContainer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .alert {
+            background: linear-gradient(135deg, rgba(45, 45, 45, 0.95), rgba(26, 26, 26, 0.95));
+            color: var(--text-dark);
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--primary);
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            border: 1px solid var(--border);
+        }
+
+        :root.light-mode .alert {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(248, 249, 250, 0.95));
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            border-color: #e5e7eb;
+        }
+
+        .alert-error {
+            border-left-color: #ef4444;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1400px) {
+            .board {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .board {
+                grid-template-columns: 1fr;
+            }
+
+            .header-top {
+                flex-direction: column;
+                gap: 12px;
+                align-items: flex-start;
+            }
+
+            .header-center {
+                margin-left: 0;
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .header-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-top">
+            <div class="header-left">
+                <img src="https://i.imgur.com/M3hjCwN.png" alt="Logo" style="width: 60px; height: 60px; border-radius: 8px;">
+                <div>
+                    <div class="header-title">Sfakianakis Group</div>
+                    <div style="font-size: 12px; color: var(--text-light);">Email Manager</div>
+                </div>
+            </div>
+
+            <div class="header-center">
+                <div class="header-links">
+                    <a href="manage-users.html">👥 Users</a>
+                    <a href="config-outlook.html">⚙️ Config</a>
+                    <a href="mailbox-sync.html">🔄 Sync</a>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="graph-status" id="graphStatus">
+                    <span class="status-indicator"></span>
+                    <span class="status-text">Not Connected</span>
+                </div>
+
+                <button class="connect-btn" id="connectBtn" onclick="connectOutlook()">🔗 Connect Outlook</button>
+
+                <div class="user-section">
+                    <button class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle light/dark mode" id="themeBtn">🌙</button>
+                    <div class="user-avatar" id="userInitials">A</div>
+                    <div class="user-info">
+                        <div class="user-name" id="userName">Admin</div>
+                        <div class="user-role" id="userRole">Administrator</div>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="container">
+        <div class="board-header">
+            <div class="board-title-section">
+                <h1>Email Kanban Board</h1>
+                <p>Drag and drop emails to manage workflow</p>
+            </div>
+            <div class="board-stats">
+                <div class="stat">
+                    <div class="stat-value" id="total-emails">0</div>
+                    <div class="stat-label">Total</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KANBAN BOARD -->
+        <div class="board">
+            <div class="column">
+                <div class="column-header">
+                    <div class="column-title">🆕 Unseen</div>
+                    <div class="column-count" id="count-unseen">0</div>
+                </div>
+                <div class="column-body" id="column-unseen" ondrop="handleDrop(event, 'unseen')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)"></div>
+            </div>
+
+            <div class="column">
+                <div class="column-header">
+                    <div class="column-title">👁 Seen</div>
+                    <div class="column-count" id="count-seen">0</div>
+                </div>
+                <div class="column-body" id="column-seen" ondrop="handleDrop(event, 'seen')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)"></div>
+            </div>
+
+            <div class="column">
+                <div class="column-header">
+                    <div class="column-title">✓ Answered</div>
+                    <div class="column-count" id="count-answered">0</div>
+                </div>
+                <div class="column-body" id="column-answered" ondrop="handleDrop(event, 'answered')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)"></div>
+            </div>
+
+            <div class="column">
+                <div class="column-header">
+                    <div class="column-title">✓✓ Completed</div>
+                    <div class="column-count" id="count-completed">0</div>
+                    <button class="archive-btn" onclick="archiveCompleted()" title="Archive completed emails">📦 Archive</button>
+                </div>
+                <div class="column-body" id="column-completed" ondrop="handleDrop(event, 'completed')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="alertContainer"></div>
+
+    <script>
+        const API_URL = 'http://localhost/email-bot-manager';
+        let allEmails = [];
+        let currentUser = null;
+
+        async function checkAuth() {
+            try {
+                const response = await fetch(`${API_URL}/auth.php`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.user) {
+                        currentUser = data.user;
+                        updateUserDisplay();
+                        return;
+                    }
+                }
+                window.location.href = `${API_URL}/login.html`;
+            } catch (error) {
+                console.error('Auth failed:', error);
+                window.location.href = `${API_URL}/login.html`;
+            }
+        }
+
+        function updateUserDisplay() {
+            if (currentUser) {
+                document.getElementById('userInitials').textContent = currentUser.full_name[0].toUpperCase();
+                document.getElementById('userName').textContent = currentUser.full_name;
+                document.getElementById('userRole').textContent = currentUser.role === 'admin' ? 'Administrator' : 'User';
+            }
+        }
+
+        async function loadEmails() {
+            try {
+                const response = await fetch(`${API_URL}/emails.php`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                allEmails = data.emails || [];
+                renderBoard();
+            } catch (error) {
+                console.error('Error loading emails:', error);
+                showAlert('Error loading emails: ' + error.message, 'error');
+            }
+        }
+
+        function renderBoard() {
+            const columns = {
+                unseen: [],
+                seen: [],
+                answered: [],
+                completed: []
+            };
+
+            allEmails.forEach(email => {
+                if (email.completed == 1) {
+                    columns.completed.push(email);
+                } else if (email.answered_date) {
+                    columns.answered.push(email);
+                } else if (email.seen_date) {
+                    columns.seen.push(email);
+                } else {
+                    columns.unseen.push(email);
+                }
+            });
+
+            Object.entries(columns).forEach(([status, emails]) => {
+                renderColumn(status, emails);
+                document.getElementById(`count-${status}`).textContent = emails.length;
+            });
+
+            document.getElementById('total-emails').textContent = allEmails.length;
+        }
+
+        function renderColumn(status, emails) {
+            const container = document.getElementById(`column-${status}`);
+            container.innerHTML = '';
+
+            if (emails.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div>No emails</div></div>';
+                return;
+            }
+
+            emails.forEach(email => {
+                container.appendChild(createEmailCard(email));
+            });
+        }
+
+        function createEmailCard(email) {
+            const card = document.createElement('div');
+            card.className = 'email-card';
+            card.draggable = true;
+            card.dataset.emailId = email.id;
+
+            const subject = (email.subject || email.email_content || 'No Subject').substring(0, 60);
+            const body = (email.body || email.call_result || 'No Body').substring(0, 120);
+            const date = email.received_at ? new Date(email.received_at).toLocaleDateString('el-GR') : '';
+
+            card.innerHTML = `
+                <div class="email-subject">${escapeHtml(subject)}</div>
+                <div class="email-body">${escapeHtml(body)}</div>
+                <div class="email-footer">
+                    <span class="email-bu">${escapeHtml(email.source_bu)}</span>
+                    <span>${date}</span>
+                </div>
+            `;
+
+            card.addEventListener('dragstart', (e) => {
+                e.dataTransfer.effectAllowed = 'move';
+                card.classList.add('dragging');
+                e.dataTransfer.setData('emailId', email.id);
+            });
+
+            card.addEventListener('dragend', () => {
+                card.classList.remove('dragging');
+                document.querySelectorAll('.column-body').forEach(col => col.classList.remove('drag-over'));
+            });
+
+            return card;
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            e.target.closest('.column-body')?.classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            e.target.closest('.column-body')?.classList.remove('drag-over');
+        }
+
+        async function handleDrop(e, targetStatus) {
+            e.preventDefault();
+            e.target.closest('.column-body')?.classList.remove('drag-over');
+
+            const emailId = parseInt(e.dataTransfer.getData('emailId'));
+            
+            try {
+                const updateData = { id: emailId };
+                
+                if (targetStatus === 'unseen') {
+                    updateData.seen = false;
+                    updateData.answered = false;
+                    updateData.completed = 0;
+                } else if (targetStatus === 'seen') {
+                    updateData.seen = true;
+                    updateData.answered = false;
+                    updateData.completed = 0;
+                } else if (targetStatus === 'answered') {
+                    updateData.seen = true;
+                    updateData.answered = true;
+                    updateData.completed = 0;
+                } else if (targetStatus === 'completed') {
+                    updateData.completed = 1;
+                }
+
+                const response = await fetch(`${API_URL}/emails.php`, {
+                    method: 'PUT',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updateData)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                showAlert('✓ Email status updated', 'success');
+                await loadEmails();
+            } catch (error) {
+                console.error('Error updating email:', error);
+                showAlert('Error updating email: ' + error.message, 'error');
+                await loadEmails();
+            }
+        }
+
+        function connectOutlook() {
+            alert('Connect Outlook feature coming soon!\n\nYou will need Azure AD credentials (Client ID, Secret, Tenant ID)');
+        }
+
+        async function logout() {
+            try {
+                await fetch(`${API_URL}/auth.php?action=logout`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+                window.location.href = `${API_URL}/login.html`;
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+        }
+
+        async function archiveCompleted() {
+            if (!confirm('Archive all completed emails? They will be moved to archive.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/archive.php`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'archive_completed' })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                showAlert(`✓ ${data.archived || 0} emails archived`, 'success');
+                await loadEmails();
+            } catch (error) {
+                console.error('Archive error:', error);
+                showAlert('Error archiving emails: ' + error.message, 'error');
+            }
+        }
+
+        function showAlert(message, type) {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert ${type === 'error' ? 'alert-error' : ''}`;
+            alert.textContent = message;
+            container.appendChild(alert);
+            setTimeout(() => alert.remove(), 3000);
+        }
+
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return (text || '').replace(/[&<>"']/g, m => map[m]);
+        }
+
+        async function init() {
+            loadTheme();
+            await checkAuth();
+            await loadEmails();
+        }
+
+        function loadTheme() {
+            const theme = localStorage.getItem('theme') || 'dark';
+            const root = document.documentElement;
+            const btn = document.getElementById('themeBtn');
+            
+            if (theme === 'light') {
+                root.classList.add('light-mode');
+                btn.textContent = '☀️';
+            } else {
+                root.classList.remove('light-mode');
+                btn.textContent = '🌙';
+            }
+        }
+
+        function toggleTheme() {
+            const root = document.documentElement;
+            const btn = document.getElementById('themeBtn');
+            
+            if (root.classList.contains('light-mode')) {
+                root.classList.remove('light-mode');
+                localStorage.setItem('theme', 'dark');
+                btn.textContent = '🌙';
+            } else {
+                root.classList.add('light-mode');
+                localStorage.setItem('theme', 'light');
+                btn.textContent = '☀️';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+        setInterval(() => {
+            if (document.visibilityState === 'visible') {
+                loadEmails();
+            }
+        }, 30000);
+    </script>
+</body>
+</html>

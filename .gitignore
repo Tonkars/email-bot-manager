@@ -1,0 +1,35 @@
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+temp/
+
+# Database files (if stored locally)
+*.db
+*.sqlite
+
+# Archive
+_archive/
+
+# Node modules (if added)
+node_modules/
+
+# Built files
+dist/
+build/

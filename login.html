@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Manager - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 420px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .logo-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e3a8a;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-subtitle {
+            font-size: 14px;
+            color: #626770;
+            font-weight: 400;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1c1c1c;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e8eaed;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #1e3a8a;
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+        }
+
+        input::placeholder {
+            color: #9ca3af;
+        }
+
+        .form-hint {
+            font-size: 12px;
+            color: #626770;
+            margin-top: 6px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-login {
+            background: #1e3a8a;
+            color: white;
+        }
+
+        .btn-login:hover {
+            background: #3b82f6;
+            box-shadow: 0 4px 12px rgba(30, 58, 138, 0.3);
+        }
+
+        .btn-login:active {
+            transform: scale(0.98);
+        }
+
+        .btn-dashboard {
+            background: #f5f7fa;
+            color: #1e3a8a;
+            border: 2px solid #1e3a8a;
+        }
+
+        .btn-dashboard:hover {
+            background: #e8eaed;
+        }
+
+        .result-box {
+            margin-top: 28px;
+            padding: 16px;
+            background: #f5f7fa;
+            border-radius: 8px;
+            border-left: 4px solid #1e3a8a;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+        }
+
+        .result-box.success {
+            background: rgba(10, 140, 92, 0.1);
+            border-left-color: #0a8c5c;
+        }
+
+        .result-box.error {
+            background: rgba(211, 47, 47, 0.1);
+            border-left-color: #ef4444;
+        }
+
+        .result-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .result-box.success .result-title {
+            color: #0a8c5c;
+        }
+
+        .result-box.error .result-title {
+            color: #991b1b;
+        }
+
+        .result-content {
+            font-size: 13px;
+            color: #626770;
+            word-break: break-word;
+            font-family: 'Courier New', monospace;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 28px 0;
+            color: #9ca3af;
+            font-size: 13px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            display: inline-block;
+            width: 40%;
+            height: 1px;
+            background: #e8eaed;
+            vertical-align: middle;
+        }
+
+        .divider::before {
+            margin-right: 10px;
+        }
+
+        .divider::after {
+            margin-left: 10px;
+        }
+
+        .credentials-info {
+            background: #f5f7fa;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-left: 4px solid #1976d2;
+        }
+
+        .credentials-info p {
+            font-size: 12px;
+            color: #626770;
+            margin-bottom: 6px;
+        }
+
+        .credentials-info p:last-child {
+            margin-bottom: 0;
+        }
+
+        .credentials-info strong {
+            color: #1c1c1c;
+            font-weight: 600;
+        }
+
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 24px;
+            }
+
+            .logo-title {
+                font-size: 20px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- Logo & Title -->
+        <div class="logo-section">
+            <img src="https://i.imgur.com/M3hjCwN.png" alt="Logo" style="width: 80px; height: 80px; margin-bottom: 16px; border-radius: 12px;">
+            <div class="logo-title">Email Manager</div>
+            <div class="logo-subtitle">Manage your emails with ease</div>
+        </div>
+
+        <!-- Credentials Info -->
+        <div class="credentials-info" style="display: none;">
+            <p><strong>Demo Credentials:</strong></p>
+            <p>Username: <strong>admin</strong></p>
+            <p>Password: <strong>password</strong></p>
+        </div>
+
+        <!-- Login Form -->
+        <form onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input 
+                    type="text" 
+                    id="username" 
+                    placeholder="Enter username"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    placeholder="Enter password"
+                    required
+                >
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-login" id="loginBtn">
+                    Login
+                </button>
+                <button type="button" class="btn-dashboard" onclick="goToDashboard()">
+                    Go to Dashboard
+                </button>
+            </div>
+        </form>
+
+        <div class="divider">or</div>
+
+        <!-- Result Box -->
+        <div class="result-box" id="resultBox">
+            <div class="result-title" id="resultTitle">Login Successful</div>
+            <div class="result-content" id="resultContent"></div>
+        </div>
+
+        <!-- Quick Test -->
+        <div style="margin-top: 20px; text-align: center;">
+            <button 
+                type="button" 
+                onclick="checkAuth()" 
+                style="background: transparent; color: #1e3a8a; cursor: pointer; font-size: 12px; text-decoration: underline; border: none; padding: 0;"
+            >
+                Check if logged in
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost/email-bot-manager';
+
+        // Handle login
+        async function handleLogin(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('loginBtn');
+
+            btn.classList.add('loading');
+            btn.innerHTML = '<span class="spinner"></span>Logging in...';
+
+            try {
+                const response = await fetch(`${API_URL}/auth.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    showResult('success', `✓ Welcome ${data.user.full_name}! Redirecting...`, true);
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                } else {
+                    showResult('error', `❌ ${data.error || 'Login failed'}`, false);
+                }
+            } catch (error) {
+                showResult('error', `❌ Error: ${error.message}`, false);
+                console.error('Error:', error);
+            } finally {
+                btn.classList.remove('loading');
+                btn.innerHTML = 'Login';
+            }
+        }
+
+        // Go to dashboard (if already logged in)
+        function goToDashboard() {
+            window.location.href = 'index.html';
+        }
+
+        // Check auth status
+        async function checkAuth() {
+            try {
+                const response = await fetch(`${API_URL}/auth.php`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.user) {
+                    showResult('success', `✓ You are logged in as ${data.user.full_name}`, false);
+                } else {
+                    showResult('error', '❌ You are not logged in', false);
+                }
+            } catch (error) {
+                showResult('error', `❌ Error: ${error.message}`, false);
+            }
+        }
+
+        // Show result
+        function showResult(type, message, isRedirecting = false) {
+            const box = document.getElementById('resultBox');
+            const title = document.getElementById('resultTitle');
+            const content = document.getElementById('resultContent');
+
+            box.className = `result-box show ${type}`;
+            title.textContent = isRedirecting ? '✓ Login Successful' : (type === 'success' ? '✓ Success' : '❌ Error');
+            content.textContent = message;
+        }
+
+        // Auto-check on load
+        window.addEventListener('load', () => {
+            checkAuth();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - Email Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #13aa52;
+            --bg: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text-dark: #f5f5f5;
+            --text-light: #b3b3b3;
+            --border: #404040;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--primary);
+        }
+
+        .back-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-light);
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(19, 170, 82, 0.1);
+            border-color: var(--primary);
+        }
+
+        .form-section {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-dark);
+            font-size: 14px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(19, 170, 82, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary), #43b581);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(19, 170, 82, 0.3);
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .users-table th {
+            background: rgba(19, 170, 82, 0.1);
+            padding: 15px;
+            text-align: left;
+            font-weight: 700;
+            border-bottom: 2px solid var(--border);
+            color: var(--primary);
+        }
+
+        .users-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .users-table tr:hover {
+            background: rgba(19, 170, 82, 0.05);
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(19, 170, 82, 0.2);
+            color: var(--primary);
+        }
+
+        .delete-btn {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #ef4444;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+        }
+
+        .alert-success {
+            background: rgba(19, 170, 82, 0.1);
+            border-left-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border-left-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-light);
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .users-table {
+                font-size: 12px;
+            }
+
+            .users-table th, .users-table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👥 User Management</h1>
+            <button class="back-btn" onclick="window.location.href='index.html'">← Back to Dashboard</button>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <div class="form-section">
+            <h2 style="margin-bottom: 20px; color: var(--primary);">Add New User</h2>
+            
+            <form id="addUserForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fullName">Full Name</label>
+                        <input type="text" id="fullName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="sourceBu">Business Unit</label>
+                        <input type="text" id="sourceBu" placeholder="e.g., Sales, Support">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="role">Role</label>
+                        <select id="role">
+                            <option value="user">User</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">✓ Create User</button>
+            </form>
+        </div>
+
+        <div class="form-section">
+            <h2 style="margin-bottom: 20px; color: var(--primary);">All Users</h2>
+            <div id="usersContainer" class="loading">Loading users...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost/email-bot-manager';
+
+        async function checkAuth() {
+            try {
+                const response = await fetch(`${API_URL}/auth.php`, {
+                    credentials: 'include'
+                });
+                if (!response.ok) {
+                    window.location.href = `${API_URL}/login.html`;
+                }
+            } catch (error) {
+                window.location.href = `${API_URL}/login.html`;
+            }
+        }
+
+        async function loadUsers() {
+            try {
+                const response = await fetch(`${API_URL}/users.php`, {
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to load users');
+                }
+
+                const data = await response.json();
+                renderUsers(data.users);
+            } catch (error) {
+                showAlert('Error loading users: ' + error.message, 'error');
+            }
+        }
+
+        function renderUsers(users) {
+            const container = document.getElementById('usersContainer');
+            
+            if (users.length === 0) {
+                container.innerHTML = '<p>No users found</p>';
+                return;
+            }
+
+            let html = '<table class="users-table"><thead><tr>';
+            html += '<th>Username</th>';
+            html += '<th>Full Name</th>';
+            html += '<th>Business Unit</th>';
+            html += '<th>Role</th>';
+            html += '<th>Created</th>';
+            html += '<th>Action</th>';
+            html += '</tr></thead><tbody>';
+
+            users.forEach(user => {
+                const createdDate = new Date(user.created_at).toLocaleDateString();
+                html += `<tr>
+                    <td>${user.username}</td>
+                    <td>${user.full_name}</td>
+                    <td>${user.source_bu || '-'}</td>
+                    <td><span class="role-badge">${user.role.toUpperCase()}</span></td>
+                    <td>${createdDate}</td>
+                    <td><button class="delete-btn" onclick="deleteUser(${user.id}, '${user.username}')">Delete</button></td>
+                </tr>`;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        document.getElementById('addUserForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = {
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value,
+                full_name: document.getElementById('fullName').value,
+                source_bu: document.getElementById('sourceBu').value,
+                role: document.getElementById('role').value
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/users.php`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to create user');
+                }
+
+                showAlert(`✓ User "${formData.username}" created successfully`, 'success');
+                document.getElementById('addUserForm').reset();
+                await loadUsers();
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        });
+
+        async function deleteUser(userId, username) {
+            if (!confirm(`Delete user "${username}"?`)) return;
+
+            try {
+                const response = await fetch(`${API_URL}/users.php`, {
+                    method: 'DELETE',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: userId })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to delete user');
+                }
+
+                showAlert(`✓ User deleted`, 'success');
+                await loadUsers();
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+
+        function showAlert(message, type) {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            container.appendChild(alert);
+            setTimeout(() => alert.remove(), 4000);
+        }
+
+        async function init() {
+            await checkAuth();
+            await loadUsers();
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
